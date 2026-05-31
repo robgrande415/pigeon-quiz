@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pigeon Fact of the Day</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="page-shell">
+      <section class="quiz-panel" aria-labelledby="page-title">
+        <p class="eyebrow">{{ entry.date.strftime("%A, %B %-d") }}</p>
+        <h1 id="page-title">Pigeon Quiz of the Day</h1>
+        <p class="question">Which one is today's pigeon fact?</p>
+
+        <div class="choices" role="list">
+          {% for choice in entry.choices %}
+            <button
+              class="choice-button"
+              type="button"
+              data-correct="{{ 'true' if choice.is_correct else 'false' }}"
+              data-correction="{{ choice.correction }}"
+              aria-pressed="false"
+            >
+              {{ choice.text }}
+            </button>
+          {% endfor %}
+        </div>
+
+        <section class="answer-panel" aria-live="polite" hidden>
+          <p class="answer-label"></p>
+          <p class="fact"></p>
+        </section>
+
+        <a class="photo-credit" href="{{ entry.photo.source }}" rel="noreferrer" target="_blank">
+          Photo: {{ entry.photo.credit }}
+        </a>
+      </section>
+
+      <figure class="photo-frame">
+        <img src="{{ entry.photo.url }}" alt="{{ entry.photo.title }}">
+      </figure>
+    </main>
+
+    <script>
+      const buttons = document.querySelectorAll(".choice-button");
+      const answerPanel = document.querySelector(".answer-panel");
+      const answerLabel = document.querySelector(".answer-label");
+      const answerFact = document.querySelector(".fact");
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const isCorrect = button.dataset.correct === "true";
+
+          buttons.forEach((option) => {
+            option.setAttribute("aria-pressed", "false");
+            option.classList.remove("is-correct", "selected-correct", "selected-incorrect");
+          });
+
+          button.setAttribute("aria-pressed", "true");
+          button.classList.add(isCorrect ? "selected-correct" : "selected-incorrect");
+          answerLabel.textContent = isCorrect ? "Correct." : "Not quite.";
+          answerFact.textContent = button.dataset.correction;
+          answerPanel.hidden = false;
+        });
+      });
+    </script>
+  </body>
+</html>
