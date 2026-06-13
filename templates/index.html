@@ -40,6 +40,21 @@
       <figure class="photo-frame">
         <img src="{{ entry.photo.url }}" alt="{{ entry.photo.title }}">
       </figure>
+
+      <details class="debug-panel" {% if debug_offset %}open{% endif %}>
+        <summary>Debug mode</summary>
+        <div class="debug-controls">
+          <p>
+            Fact {{ entry.fact_number }} of {{ entry.fact_count }}
+            · offset {{ "%+d"|format(debug_offset) }} days
+          </p>
+          <nav aria-label="Debug fact controls">
+            <a href="{{ url_for('index', debug=debug_offset - 1) }}">Previous</a>
+            <a href="{{ url_for('index') }}">Today</a>
+            <a class="debug-next" href="{{ url_for('index', debug=debug_offset + 1) }}">Next fact</a>
+          </nav>
+        </div>
+      </details>
     </main>
 
     <script>

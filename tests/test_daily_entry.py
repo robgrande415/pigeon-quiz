@@ -50,9 +50,34 @@ def test_false_decoys_include_corrections():
     assert all(choice["correction"] for choice in FALSE_CHOICES)
 
 
+def test_catalog_includes_one_hundred_additional_false_choices():
+    assert len(FALSE_CHOICES) == 112
+    assert len({choice["text"] for choice in FALSE_CHOICES}) == 112
+
+
+def test_false_choices_avoid_obvious_absolute_openings():
+    obvious_openings = ("all ", "always ", "never ", "no pigeon", "only ", "pigeons cannot")
+
+    assert all(
+        not choice["text"].lower().startswith(obvious_openings)
+        for choice in FALSE_CHOICES
+    )
+
+
+def test_photo_catalog_has_unique_attributed_images():
+    assert len(PHOTOS) == 20
+    assert len({photo["url"] for photo in PHOTOS}) == 20
+    assert all(photo["title"] and photo["credit"] and photo["source"] for photo in PHOTOS)
+
+
 def test_true_facts_include_extra_details():
     assert set(FACT_DETAILS) == set(FACTS)
     assert all(detail for detail in FACT_DETAILS.values())
+
+
+def test_catalog_includes_one_hundred_additional_facts():
+    assert len(FACTS) == 114
+    assert len(FACT_DETAILS) == 114
 
 
 def test_monet_picasso_detail_explains_training():
@@ -80,3 +105,27 @@ def test_home_page_renders():
     assert b"Pigeon Quiz of the Day" in response.data
     assert b"Which one is today's pigeon fact?" in response.data
     assert b'aria-pressed="false"' in response.data
+    assert b"Debug mode" in response.data
+    assert b"Next fact" in response.data
+
+
+def test_debug_mode_advances_to_next_fact():
+    from app import app
+
+    client = app.test_client()
+    today_response = client.get("/")
+    next_response = client.get("/?debug=1")
+
+    assert today_response.status_code == 200
+    assert next_response.status_code == 200
+    assert today_response.data != next_response.data
+    assert b"offset +1 days" in next_response.data
+    assert b"<details class=\"debug-panel\" open>" in next_response.data
+
+
+def test_invalid_debug_offset_falls_back_to_today():
+    from app import app
+
+    client = app.test_client()
+
+    assert client.get("/?debug=invalid").data == client.get("/").data
